@@ -1,5 +1,7 @@
 # K70 Pulse
 
+**[下载 macOS 安装包（DMG）](https://github.com/BlackTeaChan/corsair-audio-visualizer/releases/latest/download/K70-Pulse-macOS-Universal.dmg)** · [全部版本与校验值](https://github.com/BlackTeaChan/corsair-audio-visualizer/releases) · macOS 14.2+ · Intel / Apple Silicon
+
 让海盗船 K70 RGB 键盘显示 Mac 正在播放的声音。低音在左，高音在右，静音时整把键盘熄灯。应用常驻菜单栏，关掉配置窗口也能继续运行。
 
 K70 Pulse is a macOS menu bar app that maps system audio to a CORSAIR K70 RGB keyboard. It uses a [Core Audio tap](https://developer.apple.com/documentation/coreaudio/capturing-system-audio-with-core-audio-taps) and the [iCUE SDK](https://corsairofficial.github.io/cue-sdk/). Audio is processed locally.
@@ -16,7 +18,16 @@ K70 Pulse is a macOS menu bar app that maps system audio to a CORSAIR K70 RGB ke
 
 - 构建目标为 macOS 14.2 或更高版本。实测环境为 Intel Mac、macOS 15.6、iCUE 5.54.46 和 K70 RGB MK.2。其他系统版本、Apple Silicon 和其他键盘型号尚未实测。
 - 运行时需要安装并启动 CORSAIR iCUE，开启软件 SDK。应用控制第一把名称包含 K70 的键盘，不写入板载配置。
-- 本项目是独立开发的第三方工具。仓库仅提供项目源码，需单独获取 CORSAIR SDK。
+- 本项目是独立开发的第三方工具。发布版需要在首次运行时安装 CORSAIR 运行库。
+
+## 下载安装
+
+1. 打开下载的 DMG，把 **K70 Pulse** 拖入 **Applications（应用程序）**，从应用程序目录启动。
+2. 应用使用本地自签证书，未经过 Apple 公证。如果系统提示无法验证开发者，请先核对来源和发布页的 SHA-256。只有确认可信且文件完整后，才按 [Apple 官方说明](https://support.apple.com/zh-cn/102445) 在「系统设置 → 隐私与安全性」中选择「仍要打开」。请勿关闭系统安全保护。
+3. 首次启动时阅读 [CORSAIR 许可协议](https://corsairofficial.github.io/cue-sdk/#end-user-license-agreement)。同意后，可从海盗船的 GitHub 官方发布页自动下载安装运行库，也可手动选择[官方 iCUESDK_4.0.84.dmg](https://github.com/CorsairOfficial/cue-sdk/releases/tag/v4.0.84)。不需要自行编译。
+4. 确认 iCUE 正在运行，并按照下方[使用说明](#使用)授权「仅系统录音」。应用驻留在菜单栏。
+
+安装包不包含 SDK。应用会校验镜像和运行库的 SHA-256 以及厂商签名，将框架保存在 `~/Library/Application Support/K70 Pulse/4.0.84/`。每次启动会验证本地运行库，正常情况下无需再次下载。删除该文件夹后，下次启动会重新提示安装。
 
 ## 从源码构建
 
@@ -43,7 +54,7 @@ open "build/K70 Pulse.app"
 
 1. 保持 iCUE 运行，插好键盘，确认 iCUE 能识别 K70，并启用软件 SDK。
 2. 双击 K70 Pulse.app，在 macOS 提示时允许录制系统音频。若未出现提示，请在「系统设置 → 隐私与安全性 → 录屏与系统录音 → 仅系统录音」下用加号添加本应用，然后完全退出并重新启动。无需开启录屏、麦克风或辅助功能权限。
-3. 首次启动只在菜单栏显示波形图标，自动开始律动。点击波形图标，选择「打开配置…」查看电平、切换灯效或试听四秒节拍。再次双击正在运行的应用也能打开配置。
+3. 完成初始化后在菜单栏显示波形图标，自动开始律动。点击波形图标，选择「打开配置…」查看电平、切换灯效或试听四秒节拍。再次双击正在运行的应用也能打开配置。
 4. 红色关闭按钮或 ⌘W 只关闭配置窗口，采集和灯效在后台继续。最小化也不会暂停。无需保留配置窗口。
 5. 菜单栏可「暂停律动」或「继续律动」，暂停时图标变为暂停符号。配置窗口中也可以按空格。暂停会停止音频采集并交还 iCUE 控制，关闭及重开配置保留暂停状态。
 6. 从菜单栏选择「退出 K70 Pulse」，或在配置窗口按 ⌘Q，才会完全退出。应用不会自动设置开机启动。若切换输出设备后没有声音数据，先暂停再继续。
@@ -74,6 +85,10 @@ security find-identity -p codesigning
 
 本机自签版本未经 Apple 公证。首次切换签名、更换电脑或重置隐私设置后，macOS 可能要求重新授权。更新前退出旧版并保留备份，避免同时运行两份应用。
 
+## 构建发布版
+
+准备好 SDK 头文件和签名身份后执行 `./release.sh`，在 `build/` 生成通用 DMG。与直接嵌入框架的本机构建 `./build.sh` 不同，发布构建只使用 SDK 头文件，运行时从独立目录加载经校验的官方框架。生成新镜像前请先移走同名旧镜像。
+
 ## 开发与测试
 
 频谱和静音测试不需要键盘、iCUE SDK 或录音权限。
@@ -84,6 +99,7 @@ swiftc -import-objc-header Bridge.h Spectrum.swift Tests/main.swift -o work/puls
 ./work/pulse-tests
 ```
 
+- `./Tests/sdk.sh /路径/iCUESDK_4.0.84.dmg` 在临时目录测试安装、缓存读取、损坏拦截和修复，省略路径时从官方源下载测试。需先准备 SDK 头文件并同意海盗船许可协议。
 - `./Tests/icon.sh` 检查默认构建产物中的 10 种图标尺寸与倍率。
 - `./Tests/menu.sh` 在 Mac 图形会话中使用模拟引擎验证菜单、配置窗口、暂停、恢复和退出，不采集声音或连接键盘。
 - `./Tests/check-update.sh "旧版.app" "新版.app"` 检查两个不同构建的签名要求是否相互兼容，不检查系统授权状态。

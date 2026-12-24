@@ -172,6 +172,20 @@ final class Delegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindowD
     private var playbackObserver: AnyCancellable?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        #if K70_EXTERNAL_SDK
+        Task { @MainActor in
+            guard await SDKInstaller.prepare() else {
+                NSApp.terminate(nil)
+                return
+            }
+            startMenu()
+        }
+        #else
+        startMenu()
+        #endif
+    }
+
+    private func startMenu() {
         let menu = NSMenu()
         menu.delegate = self
         menu.addItem(info)
@@ -252,6 +266,7 @@ final class Delegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindowD
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        guard status.menu != nil else { return false }
         showSettings()
         return false
     }
