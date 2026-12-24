@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>local.blackteachan.K70Pulse</string>
+<key>CFBundleName</key><string>K70 Pulse</string>
+<key>CFBundleExecutable</key><string>K70Pulse</string>
+<key>CFBundleIconFile</key><string>Pulse.icns</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>LSUIElement</key><true/>
+<key>CFBundleVersion</key><string>4</string>
+<key>CFBundleShortVersionString</key><string>1.1.2</string>
+<key>LSMinimumSystemVersion</key><string>14.2</string>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSAudioCaptureUsageDescription</key><string>分析电脑正在播放的声音，让 K70 灯光随节拍变化。只在本机实时处理，不保存或上传音频。</string>
+</dict></plist>
